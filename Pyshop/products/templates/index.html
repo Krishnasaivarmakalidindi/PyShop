@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - PyShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+    }
+
+    .hero-section h1 {
+        font-weight: 700;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .hero-section p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        font-weight: 300;
+    }
+
+    .products-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem 3rem;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e5e7eb;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--card-hover-shadow);
+        border-color: var(--primary-color);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .product-body {
+        padding: 1.25rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .product-rating {
+        color: #fbbf24;
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .product-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .price-icon {
+        font-size: 1.25rem;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .in-stock {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .low-stock {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .add-to-cart-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.2s;
+        margin-top: auto;
+    }
+
+    .add-to-cart-btn:hover {
+        background: var(--primary-hover);
+        transform: scale(1.02);
+    }
+
+    .add-to-cart-btn:active {
+        transform: scale(0.98);
+    }
+
+    .btn-added {
+        background: var(--success-color) !important;
+    }
+
+    @media (max-width: 768px) {
+        .hero-section h1 {
+            font-size: 2rem;
+        }
+
+        .product-image {
+            height: 180px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1><i class="bi bi-box-seam me-2"></i>Products</h1>
+        <p>Latest tech accessories and gadgets for your digital lifestyle</p>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="products-container">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for product in products %}
+        <div class="col">
+            <div class="product-card">
+                <img src="{{ product.image_url }}" class="product-image" alt="{{ product.name }}"
+                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23e5e7eb%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2224%22 fill=%22%239ca3af%22%3E{{ product.name|truncatewords:1 }}%3C/text%3E%3C/svg%3E'">
+
+                <div class="product-body">
+                    <h5 class="product-title">{{ product.name }}</h5>
+
+                    <div class="product-rating">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-half"></i>
+                        <span class="text-muted ms-1">(4.5)</span>
+                    </div>
+
+                    <div class="product-price">
+                        <i class="bi bi-currency-rupee price-icon"></i>{{ product.price|floatformat:0 }}
+                    </div>
+
+                    {% if product.stock > 10 %}
+                    <span class="stock-badge in-stock">
+                        <i class="bi bi-check-circle-fill me-1"></i>In Stock
+                    </span>
+                    {% elif product.stock > 0 %}
+                    <span class="stock-badge low-stock">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>Only {{ product.stock }} left
+                    </span>
+                    {% else %}
+                    <span class="stock-badge" style="background: #fee2e2; color: #991b1b;">
+                        <i class="bi bi-x-circle-fill me-1"></i>Out of Stock
+                    </span>
+                    {% endif %}
+
+                    {% if product.stock == 0 %}
+                    <button class="add-to-cart-btn" disabled onclick="handleAddToCart(this, '{{ product.name }}')">
+                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                    </button>
+                    {% else %}
+                    <button class="add-to-cart-btn" onclick="handleAddToCart(this, '{{ product.name }}')">
+                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #9ca3af;"></i>
+                <h3 class="mt-3 text-muted">No products available</h3>
+                <p class="text-muted">Check back soon for new arrivals!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function handleAddToCart(button, productName) {
+        // Change button appearance
+        button.classList.add('btn-added');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Added!';
+        button.disabled = true;
+
+        // Call parent function to show toast and update cart count
+        addToCart(productName);
+
+        // Reset button after 2 seconds
+        setTimeout(() => {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-added');
+            button.disabled = false;
+        }, 2000);
+    }
+</script>
+{% endblock %}
